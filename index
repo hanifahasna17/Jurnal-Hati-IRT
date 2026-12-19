@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Jurnal Hati Ibu — Digital Diary</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cover-bg: #5C4B43;
+    --cover-accent: #D4A373;
+    --paper-bg: #FDFBF7;
+    --paper-line: #E6DFD3;
+    --ink-color: #3D352E;
+    --muted-ink: #8C7F73;
+    --tab-1: #E29578;
+    --tab-2: #83C5BE;
+    --tab-3: #E9C46A;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #EAE3D9;
+    background-image: radial-gradient(#D5CBBF 1px, transparent 1px);
+    background-size: 20px 20px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--ink-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 12px;
+  }
+
+  /* Wadah Buku */
+  .book-wrapper {
+    width: 100%;
+    max-width: 440px;
+    height: 88vh;
+    max-height: 780px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Tab Pembatas Buku di Atas */
+  .book-tabs {
+    display: flex;
+    gap: 6px;
+    padding-left: 18px;
+    z-index: 2;
+  }
+
+  .tab-btn {
+    border: none;
+    padding: 8px 14px;
+    border-radius: 10px 10px 0 0;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.2s, padding-bottom 0.2s;
+    box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
+  }
+
+  .tab-btn.active {
+    transform: translateY(2px);
+    padding-bottom: 10px;
+  }
+
+  .tab-cover { background-color: var(--cover-bg); }
+  .tab-diary { background-color: var(--tab-1); }
+  .tab-gratitude { background-color: var(--tab-2); color: #264653; }
+  .tab-history { background-color: var(--tab-3); color: #3D352E; }
+
+  /* Badan Utama Buku */
+  .book-body {
+    flex: 1;
+    background-color: var(--paper-bg);
+    border-radius: 6px 18px 18px 6px;
+    box-shadow: 
+      -6px 0 0 #4A3B34,
+      -10px 6px 20px rgba(0,0,0,0.18),
+      inset 14px 0 24px -10px rgba(0,0,0,0.12);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #DCD3C6;
+  }
+
+  /* Garis Jilid Kiri (Spine) */
+  .book-spine {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 16px;
+    background: linear-gradient(90deg, rgba(0,0,0,0.15) 0%, rgba(255,255,255,0.2) 50%, rgba(0,0,0,0.05) 100%);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* Halaman-Halaman */
+  .page {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    padding: 24px 22px 20px 28px;
+    overflow-y: auto;
+    animation: fadeIn 0.35s ease;
+  }
+
+  .page.active {
+    display: flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateX(8px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Halaman 0: Sampul Buku (Cover) */
+  .cover-page {
+    background-color: var(--cover-bg);
+    color: #FDFBF7;
+    justify-content: space-between;
+    text-align: center;
+    padding: 36px 24px 36px 32px;
+    background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  .cover-badge {
+    display: inline-block;
+    border: 1px solid var(--cover-accent);
+    color: var(--cover-accent);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .cover-title-box {
+    border: 1.5px solid rgba(212, 163, 115, 0.5);
+    padding: 28px 18px;
+    border-radius: 12px;
+    background: rgba(0,0,0,0.12);
+  }
+
+  .cover-title {
+    font-family: 'Lora', serif;
+    font-size: 30px;
+    font-weight: 600;
+    color: #FAE1DD;
+    margin-bottom: 10px;
+    line-height: 1.2;
+  }
+
+  .cover-subtitle {
+    font-size: 13px;
+    color: #E6CCB2;
+    line-height: 1.6;
+  }
+
+  .owner-input-box {
+    margin-top: 16px;
+  }
+
+  .owner-input-box label {
+    display: block;
+    font-size: 11px;
+    color: #DDB892;
+    margin-bottom: 6px;
+  }
+
+  .owner-input {
+    background: transparent;
+    border: none;
+    border-bottom: 1px dashed var(--cover-accent);
+    color: #fff;
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    text-align: center;
+    width: 80%;
+    padding: 4px;
+    outline: none;
+  }
+
+  .btn-open-book {
+    background-color: var(--cover-accent);
+    color: #3D352E;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    transition: transform 0.15s;
+  }
+
+  .btn-open-book:active {
+    transform: scale(0.97);
+  }
+
+  /* Header Halaman Dalam */
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--paper-line);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+
+  .date-display {
+    font-family: 'Lora', serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-color);
+  }
+
+  .page-tag {
+    font-size: 11px;
+    background: #F3ECE1;
+    padding: 4px 10px;
+    border-radius: 12px;
+    color: var(--muted-ink);
+    font-weight: 600;
+  }
+
+  /* Kotak Prompt Harian */
+  .prompt-card {
+    background-color: #F7F1E8;
+    border-left: 3px solid var(--tab-1);
+    padding: 10px 12px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 14px;
+  }
+
+  .prompt-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted-ink);
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+
+  .prompt-text {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ink-color);
+    line-height: 1.4;
+  }
+
+  /* Mood Selector */
+  .mood-section {
+    margin-bottom: 14px;
+  }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted-ink);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .mood-grid {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .mood-item {
+    flex: 1;
+    background: #fff;
+    border: 1px solid var(--paper-line);
+    border-radius: 10px;
+    padding: 8px 4px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .mood-item.selected {
+    background: #FCEEE9;
+    border-color: var(--tab-1);
+    transform: translateY(-2px);
+  }
+
+  .mood-emoji {
+    font-size: 20px;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .mood-name {
+    font-size: 10px;
+    color: var(--ink-color);
+    font-weight: 500;
+  }
+
+  /* Kertas Bergaris untuk Menulis */
+  .lined-textarea {
+    flex: 1;
+    width: 100%;
+    border: none;
+    outline: none;
+    resize: none;
+    background-color: transparent;
+    background-image: linear-gradient(transparent, transparent 27px, var(--paper-line) 28px);
+    background-size: 100% 28px;
+    line-height: 28px;
+    font-family: 'Caveat', cursive;
+    font-size: 21px;
+    color: #2B2520;
+    padding: 2px 4px;
+    margin-bottom: 12px;
+  }
+
+  .lined-textarea::placeholder {
+    color: #B5A99A;
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 14px;
+  }
+
+  /* Halaman Refleksi & Syukur */
+  .gratitude-box {
+    margin-bottom: 14px;
+  }
+
+  .gratitude-input {
+    width: 100%;
+    border: none;
+    border-bottom: 1.5px solid var(--paper-line);
+    background: transparent;
+    padding: 8px 4px;
+    font-family: 'Caveat', cursive;
+    font-size: 20px;
+    color: var(--ink-color);
+    outline: none;
+    margin-bottom: 8px;
+  }
+
+  .affirmation-banner {
+    background: linear-gradient(135deg, #E8F4F2 0%, #F4EFE6 100%);
+    padding: 14px;
+    border-radius: 12px;
+    text-align: center;
+    margin-top: auto;
+    border: 1px solid #D5E6E3;
+  }
+
+  .affirmation-banner p {
+    font-family: 'Lora', serif;
+    font-size: 13px;
+    font-style: italic;
+    color: #2A4B47;
+    line-height: 1.5;
+  }
+
+  /* Tombol Simpan & Navigasi Bawah */
+  .page-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    border-top: 1px dashed var(--paper-line);
+  }
+
+  .btn-save {
+    background-color: var(--cover-bg);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-nav {
+    background: #F3ECE1;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-color);
+    cursor: pointer;
+  }
+
+  /* Halaman Riwayat Catatan */
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .history-card {
+    background: #fff;
+    border: 1px solid var(--paper-line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+  }
+
+  .history-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted-ink);
+  }
+
+  .history-card-body {
+    font-family: 'Caveat', cursive;
+    font-size: 19px;
+    color: var(--ink-color);
+    line-height: 1.3;
+    white-space: pre-wrap;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted-ink);
+    font-size: 13px;
+    margin-top: 40px;
+    line-height: 1.6;
+  }
+
+  /* Notifikasi Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background-color: #3D352E;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    transition: transform 0.3s ease;
+    z-index: 100;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="book-wrapper">
+  <!-- Pembatas Halaman (Bookmark Tabs) -->
+  <div class="book-tabs">
+    <button class="tab-btn tab-cover active" onclick="goToPage(0)">Sampul</button>
+    <button class="tab-btn tab-diary" onclick="goToPage(1)">Cerita Hari Ini</button>
+    <button class="tab-btn tab-gratitude" onclick="goToPage(2)">Ruang Syukur</button>
+    <button class="tab-btn tab-history" onclick="goToPage(3)">Arsip</button>
+  </div>
+
+  <!-- Badan Buku -->
+  <div class="book-body">
+    <div class="book-spine"></div>
+
+    <!-- HALAMAN 0: SAMPUL -->
+    <div class="page cover-page active" id="page-0">
+      <div>
+        <span class="cover-badge">Ruang Aman Ibu</span>
+      </div>
+
+      <div class="cover-title-box">
+        <h1 class="cover-title">Jurnal Hati Ibu</h1>
+        <p class="cover-subtitle">Tempat beristirahat sejenak dari riuhnya urusan rumah, menyapa diri sendiri, dan merayakan langkah-langkah kecil hari ini.</p>
+        
+        <div class="owner-input-box">
+          <label for="ownerName">Buku harian ini milik:</label>
+          <input type="text" id="ownerName" class="owner-input" placeholder="Tulis namamu di sini..." oninput="saveOwnerName()">
+        </div>
+      </div>
+
+      <div>
+        <button class="btn-open-book" onclick="goToPage(1)">Buka Lembaran Hari Ini →</button>
+      </div>
+    </div>
+
+    <!-- HALAMAN 1: CERITA & MOOD HARI INI -->
+    <div class="page" id="page-1">
+      <div class="page-header">
+        <span class="date-display" id="todayDateDisplay">Hari Ini</span>
+        <span class="page-tag">Hal. 1</span>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-label">Pertanyaan Pemantik Hari Ini</div>
+        <div class="prompt-text" id="dailyPrompt">"Apa satu hal yang membuatmu menghela napas panjang hari ini, dan bagaimana perasaanmu sekarang?"</div>
+      </div>
+
+      <div class="mood-section">
+        <span class="section-label">Bagaimana cuaca hatimu hari ini?</span>
+        <div class="mood-grid">
+          <div class="mood-item" onclick="selectMood(this, '🌸 Bahagia')">
+            <span class="mood-emoji">🌸</span>
+            <span class="mood-name">Bahagia</span>
+          </div>
+          <div class="mood-item" onclick="selectMood(this, '🌤️ Tenang')">
+            <span class="mood-emoji">🌤️</span>
+            <span class="mood-name">Tenang</span>
+          </div>
+          <div class="mood-item" onclick="selectMood(this, '🌧️ Lelah')">
+            <span class="mood-emoji">🌧️</span>
+            <span class="mood-name">Lelah</span>
+          </div>
+          <div class="mood-item" onclick="selectMood(this, '⚡ Kewalahan')">
+            <span class="mood-emoji">⚡</span>
+            <span class="mood-name">Kewalahan</span>
+          </div>
+          <div class="mood-item" onclick="selectMood(this, '🥹 Terharu')">
+            <span class="mood-emoji">🥹</span>
+            <span class="mood-name">Terharu</span>
+          </div>
+        </div>
+      </div>
+
+      <span class="section-label">Tumpahkan semua isi pikiranmu di sini:</span>
+      <textarea id="diaryText" class="lined-textarea" placeholder="Tidak perlu rapi, tidak ada yang menilai. Tuliskan saja apa yang sedang kamu rasakan..."></textarea>
+
+      <div class="page-footer">
+        <button class="btn-save" onclick="saveEntry()">💾 Simpan Catatan</button>
+        <button class="btn-nav" onclick="goToPage(2)">Lanjut Hal. 2 →</button>
+      </div>
+    </div>
+
+    <!-- HALAMAN 2: RUANG SYUKUR & SELF-CARE -->
+    <div class="page" id="page-2">
+      <div class="page-header">
+        <span class="date-display">Jejak Kebaikan</span>
+        <span class="page-tag">Hal. 2</span>
+      </div>
+
+      <div class="gratitude-box">
+        <span class="section-label">3 Hal kecil yang patut disyukuri hari ini:</span>
+        <input type="text" id="gratitude1" class="gratitude-input" placeholder="1. Contoh: Anak-anak makan lahap hari ini...">
+        <input type="text" id="gratitude2" class="gratitude-input" placeholder="2. Contoh: Sempat minum teh hangat tanpa terburu-buru...">
+        <input type="text" id="gratitude3" class="gratitude-input" placeholder="3. Contoh: Suami membantu membereskan piring...">
+      </div>
+
+      <div class="gratitude-box">
+        <span class="section-label">Apresiasi untuk diriku sendiri hari ini:</span>
+        <input type="text" id="selfPraise" class="gratitude-input" placeholder="Terima kasih diriku karena sudah bertahan dan sabar...">
+      </div>
+
+      <div class="affirmation-banner">
+        <p id="dailyAffirmation">"Kamu tidak harus menjadi ibu yang sempurna setiap detik. Ibu yang bahagia dan cukup istirahat adalah hadiah terbaik bagi keluarga."</p>
+      </div>
+
+      <div class="page-footer" style="margin-top: 14px;">
+        <button class="btn-nav" onclick="goToPage(1)">← Hal. 1</button>
+        <button class="btn-save" onclick="saveEntry()">💾 Simpan Semua</button>
+      </div>
+    </div>
+
+    <!-- HALAMAN 3: ARSIP CATATAN LAMA -->
+    <div class="page" id="page-3">
+      <div class="page-header">
+        <span class="date-display">Lembaran Terdahulu</span>
+        <span class="page-tag">Arsip</span>
+      </div>
+
+      <div id="historyContainer" class="history-list">
+        <!-- Daftar catatan tersimpan akan muncul di sini -->
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toastMsg">Catatan tersimpan di buku harianmu ✨</div>
+
+<script>
+  const prompts = [
+    "Apa satu hal yang membuatmu menghela napas panjang hari ini, dan bagaimana perasaanmu sekarang?",
+    "Jika kamu punya waktu 1 jam penuh khusus untuk dirimu sendiri hari ini, apa yang ingin kamu lakukan?",
+    "Momen kecil apa bersama anak atau pasangan yang diam-diam membuatmu tersenyum hari ini?",
+    "Beban pikiran apa yang ingin kamu lepaskan sebelum tidur malam ini?",
+    "Apa pelajaran kesabaran terbesar yang kamu temui di rumah hari ini?"
+  ];
+
+  const affirmations = [
+    "Kamu tidak harus menjadi ibu yang sempurna setiap detik. Ibu yang bahagia dan cukup istirahat adalah hadiah terbaik bagi keluarga.",
+    "Rumah yang berantakan tanda ada kehidupan di dalamnya. Jangan terlalu keras pada dirimu sendiri hari ini.",
+    "Lelahmu bernilai pahala, sabarmu menguatkan seisi rumah. Tarik napas dalam, kamu sudah melakukan yang terbaik.",
+    "Mengurus rumah dan keluarga adalah pekerjaan tanpa jam pulang. Kamu hebat sudah sampai di titik ini."
+  ];
+
+  let selectedMood = "";
+  const todayKey = new Date().toISOString().split('T')[0];
+
+  // Inisialisasi saat halaman dibuka
+  window.onload = function() {
+    // Tampilkan tanggal bahasa Indonesia
+    const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+    document.getElementById('todayDateDisplay').innerText = new Date().toLocaleDateString('id-ID', options);
+
+    // Pilih prompt & afirmasi acak berdasarkan hari
+    const dayIndex = new Date().getDate() % prompts.length;
+    document.getElementById('dailyPrompt').innerText = `"${prompts[dayIndex]}"`;
+    document.getElementById('dailyAffirmation').innerText = `"${affirmations[dayIndex % affirmations.length]}"`;
+
+    // Muat nama pemilik
+    const savedName = localStorage.getItem('jurnal_irt_owner');
+    if (savedName) {
+      document.getElementById('ownerName').value = savedName;
+    }
+
+    // Muat catatan hari ini jika sudah ada
+    loadTodayData();
+  };
+
+  function goToPage(pageIndex) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+    document.getElementById(`page-${pageIndex}`).classList.add('active');
+    document.querySelectorAll('.tab-btn')[pageIndex].classList.add('active');
+
+    if (pageIndex === 3) {
+      renderHistory();
+    }
+  }
+
+  function saveOwnerName() {
+    const name = document.getElementById('ownerName').value;
+    localStorage.setItem('jurnal_irt_owner', name);
+  }
+
+  function selectMood(el, mood) {
+    document.querySelectorAll('.mood-item').forEach(item => item.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedMood = mood;
+  }
+
+  function saveEntry() {
+    const diaryText = document.getElementById('diaryText').value;
+    const g1 = document.getElementById('gratitude1').value;
+    const g2 = document.getElementById('gratitude2').value;
+    const g3 = document.getElementById('gratitude3').value;
+    const selfPraise = document.getElementById('selfPraise').value;
+
+    const entries = JSON.parse(localStorage.getItem('jurnal_irt_entries') || '{}');
+    
+    entries[todayKey] = {
+      dateFormatted: document.getElementById('todayDateDisplay').innerText,
+      mood: selectedMood,
+      diary: diaryText,
+      gratitude: [g1, g2, g3].filter(Boolean),
+      praise: selfPraise
+    };
+
+    localStorage.setItem('jurnal_irt_entries', JSON.stringify(entries));
+    showToast("Tersimpan rapi di bukumu ✨");
+  }
+
+  function loadTodayData() {
+    const entries = JSON.parse(localStorage.getItem('jurnal_irt_entries') || '{}');
+    if (entries[todayKey]) {
+      const data = entries[todayKey];
+      document.getElementById('diaryText').value = data.diary || "";
+      document.getElementById('gratitude1').value = data.gratitude?.[0] || "";
+      document.getElementById('gratitude2').value = data.gratitude?.[1] || "";
+      document.getElementById('gratitude3').value = data.gratitude?.[2] || "";
+      document.getElementById('selfPraise').value = data.praise || "";
+      
+      if (data.mood) {
+        selectedMood = data.mood;
+        document.querySelectorAll('.mood-item').forEach(item => {
+          if (item.innerText.includes(data.mood.split(' ')[1])) {
+            item.classList.add('selected');
+          }
+        });
+      }
+    }
+  }
+
+  function renderHistory() {
+    const container = document.getElementById('historyContainer');
+    const entries = JSON.parse(localStorage.getItem('jurnal_irt_entries') || '{}');
+    const keys = Object.keys(entries).sort().reverse();
+
+    if (keys.length === 0) {
+      container.innerHTML = `<div class="empty-state">Belum ada lembaran yang tersimpan.<br>Mulai tulis ceritamu di tab <b>Cerita Hari Ini</b> ya, Bu 🤍</div>`;
+      return;
+    }
+
+    container.innerHTML = keys.map(key => {
+      const item = entries[key];
+      const gratitudeHtml = item.gratitude && item.gratitude.length > 0 
+        ? `<div style="margin-top:8px; font-size:12px; color:#5C4B43; font-family:'Plus Jakarta Sans',sans-serif;"><b>Syukur:</b> ${item.gratitude.join(', ')}</div>` 
+        : '';
+      return `
+        <div class="history-card">
+          <div class="history-card-header">
+            <span>${item.dateFormatted}</span>
+            <span>${item.mood || ''}</span>
+          </div>
+          <div class="history-card-body">${item.diary || '(Tidak ada catatan cerita)'}</div>
+          ${gratitudeHtml}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toastMsg');
+    toast.innerText = msg;
+    toast.classList.add('show');
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2500);
+  }
+</script>
+
+</body>
+</html>
